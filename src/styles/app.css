@@ -1,0 +1,697 @@
+/* ─────────────────────────────────────────────────────────
+   工具外壳：一张剪开的朱红纸 + 一张摆着 A4 的桌面
+   ───────────────────────────────────────────────────────── */
+
+:root {
+  --red: #c8102e;
+  --red-deep: #a50d25;
+  --red-hair: #dc3a51;
+  --on-red: #ffffff;
+  --on-red-2: #ffe3e8;
+  --paper: #fffdf8;
+  --desk: #ece6da;
+  --desk-line: #d9d2c5;
+  --ink: #1c1a17;
+  --ink-2: #5c564c;
+  --ink-3: #857e72;
+
+  --font-ui: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei',
+    'Noto Sans CJK SC', sans-serif;
+  --font-han: 'LXGW WenKai', 'Kaiti SC', 'STKaiti', 'KaiTi', '楷体', 'Songti SC', serif;
+  --font-py: 'Andika', 'Century Gothic', 'Avenir Next', 'Helvetica Neue', Arial, sans-serif;
+
+  --rail-w: 384px;
+  --scallop: 12px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: var(--desk);
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* 浏览器自带的高亮也归到这套颜色里：白底上用朱红，红纸上反过来 */
+::selection {
+  background: var(--red);
+  color: var(--on-red);
+}
+
+.rail ::selection {
+  background: var(--on-red);
+  color: var(--red);
+}
+
+.input::selection {
+  background: rgba(200, 16, 46, 0.18);
+  color: var(--ink);
+}
+
+.app {
+  display: grid;
+  grid-template-columns: var(--rail-w) minmax(0, 1fr);
+  /* 行高锁死在视口高度，否则内容一多，网格行会被撑高、预览区跟着失控 */
+  grid-template-rows: minmax(0, 1fr);
+  height: 100dvh;
+  overflow: hidden;
+}
+
+/* ── 左栏：朱红剪纸 ───────────────────────────────── */
+
+.rail {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  min-height: 0;
+  background: var(--red);
+  color: var(--on-red);
+}
+
+/* 月牙纹剪口：右缘一排半圆缺口 */
+.rail::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: calc(var(--scallop) * -1);
+  width: var(--scallop);
+  background: var(--red);
+  pointer-events: none;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='24'%3E%3Cpath d='M0 0a12 12 0 0 1 0 24z'/%3E%3C/svg%3E")
+    repeat-y center / 12px 24px;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='24'%3E%3Cpath d='M0 0a12 12 0 0 1 0 24z'/%3E%3C/svg%3E")
+    repeat-y center / 12px 24px;
+}
+
+.rail__scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 28px 30px 30px 28px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--red-deep) transparent;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 26px;
+}
+
+.brand__flower {
+  flex: none;
+  width: 46px;
+  height: 46px;
+  color: var(--on-red);
+}
+
+.brand__flower-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.brand__name {
+  margin: 0;
+  font-family: var(--font-han);
+  font-size: 27px;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: 0.04em;
+}
+
+.brand__tag {
+  margin: 3px 0 0;
+  font-size: 13px;
+  color: var(--on-red-2);
+}
+
+/* ── 表单 ─────────────────────────────────────────── */
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.field--pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.field--pair > div,
+.field--pair > .seg {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.field__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.field__label {
+  padding: 0;
+  font-size: 12px;
+  line-height: 1.4;
+  letter-spacing: 0.08em;
+  color: var(--on-red-2);
+}
+
+.field__value {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--on-red);
+}
+
+/* 镂空窗口：红纸上开一个口子，露出底下的宣纸白 */
+.input {
+  width: 100%;
+  padding: 9px 11px;
+  border: 0;
+  border-radius: 4px;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-size: 15px;
+  line-height: 1.5;
+  box-shadow: inset 0 0 0 1px rgba(28, 26, 23, 0.1);
+}
+
+.input::placeholder {
+  color: var(--ink-3);
+}
+
+.input:focus-visible {
+  outline: none;
+  box-shadow:
+    inset 0 0 0 1px rgba(28, 26, 23, 0.1),
+    0 0 0 2px var(--red),
+    0 0 0 4px var(--on-red);
+}
+
+.input--poem {
+  min-height: 96px;
+  /* 高度由 JS 跟着内容长，不用手拖 */
+  resize: none;
+  overflow-y: auto;
+  font-family: var(--font-han);
+  font-size: 17px;
+  line-height: 1.75;
+}
+
+.presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.chip {
+  padding: 6px 10px;
+  border: 1px solid var(--red-hair);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--on-red);
+  font: inherit;
+  font-size: 13px;
+  line-height: 1.2;
+  cursor: pointer;
+}
+
+.chip:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.chip[aria-pressed='true'] {
+  border-color: var(--paper);
+  background: var(--paper);
+  color: var(--red-deep);
+  font-weight: 600;
+}
+
+.chip:focus-visible {
+  outline: 2px solid var(--on-red);
+  outline-offset: 2px;
+}
+
+/* ── 字号滑杆 ─────────────────────────────────────── */
+
+.range {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 22px;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.range::-webkit-slider-runnable-track {
+  height: 3px;
+  border-radius: 2px;
+  background: var(--red-hair);
+}
+
+.range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 18px;
+  height: 18px;
+  margin-top: -7.5px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--paper);
+  box-shadow: 0 1px 3px rgba(28, 26, 23, 0.28);
+}
+
+.range::-moz-range-track {
+  height: 3px;
+  border-radius: 2px;
+  background: var(--red-hair);
+}
+
+.range::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--paper);
+  box-shadow: 0 1px 3px rgba(28, 26, 23, 0.28);
+}
+
+.range:focus-visible {
+  outline: 2px solid var(--on-red);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+/* ── 分段控件：显示 / 描红 / 隐藏 ─────────────────── */
+
+.seg {
+  display: block;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.seg__track {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2px;
+  padding: 3px;
+  border-radius: 6px;
+  background: rgba(28, 26, 23, 0.16);
+}
+
+.seg label {
+  position: relative;
+}
+
+.seg input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.seg span {
+  display: block;
+  padding: 7px 4px;
+  border-radius: 4px;
+  font-size: 13px;
+  line-height: 1.2;
+  text-align: center;
+  color: var(--on-red-2);
+}
+
+.seg label:hover input:not(:checked) + span {
+  background: rgba(255, 255, 255, 0.14);
+  color: var(--on-red);
+}
+
+.seg input:checked + span {
+  background: var(--paper);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.seg input:focus-visible + span {
+  box-shadow:
+    0 0 0 2px var(--red),
+    0 0 0 4px var(--on-red);
+}
+
+/* ── 开关：白底方框 + 红笔勾 ──────────────────────── */
+
+.checks {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px 10px;
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.check input {
+  -webkit-appearance: none;
+  appearance: none;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  border: 0;
+  border-radius: 3px;
+  background: var(--paper);
+  cursor: pointer;
+}
+
+.check input::after {
+  content: '';
+  width: 9px;
+  height: 5px;
+  margin-top: -2px;
+  border-left: 2px solid var(--red);
+  border-bottom: 2px solid var(--red);
+  transform: rotate(-45deg) scale(0);
+  transition: transform 0.12s ease-out;
+}
+
+.check input:checked::after {
+  transform: rotate(-45deg) scale(1);
+}
+
+.check input:focus-visible {
+  box-shadow:
+    0 0 0 2px var(--red),
+    0 0 0 4px var(--on-red);
+}
+
+/* ── 右栏：桌面与 A4 预览 ─────────────────────────── */
+
+.desk {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  background: var(--desk);
+}
+
+.deskbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 28px;
+  border-bottom: 1px solid var(--desk-line);
+}
+
+.deskbar__info {
+  margin: 0;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
+.print {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 14px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--ink);
+  color: #fff;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.print:hover {
+  background: #302c26;
+}
+
+.print:focus-visible {
+  outline: 2px solid var(--red);
+  outline-offset: 2px;
+}
+
+.print kbd {
+  padding: 1px 5px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 3px;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.stage {
+  --scale: 1;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  align-items: center;
+  gap: 28px;
+  min-height: 0;
+  padding: 28px;
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--desk-line) transparent;
+  background-color: var(--desk);
+  background-image: radial-gradient(circle at 1px 1px, rgba(28, 26, 23, 0.05) 1px, transparent 0);
+  background-size: 16px 16px;
+}
+
+/* ── 改读音浮层 ───────────────────────────────────── */
+
+.popover {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 20;
+  width: 236px;
+  padding: 12px 12px 14px;
+  border-radius: 8px;
+  background: var(--paper);
+  box-shadow:
+    0 1px 2px rgba(28, 26, 23, 0.1),
+    0 14px 36px rgba(28, 26, 23, 0.22);
+}
+
+.popover[hidden] {
+  display: none;
+}
+
+.popover__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.popover__char {
+  font-family: var(--font-han);
+  font-size: 26px;
+  line-height: 1.2;
+}
+
+.popover__close {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: var(--ink-2);
+  cursor: pointer;
+}
+
+.popover__close:hover {
+  background: var(--desk);
+}
+
+.popover__close:focus-visible {
+  outline: 2px solid var(--red);
+  outline-offset: 1px;
+}
+
+.popover__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 10px 0 12px;
+}
+
+.popover__reading {
+  padding: 6px 10px;
+  border: 1px solid var(--desk-line);
+  border-radius: 5px;
+  background: #fff;
+  color: var(--ink);
+  font-family: var(--font-py);
+  font-size: 15px;
+  line-height: 1.2;
+  cursor: pointer;
+}
+
+.popover__reading:hover {
+  border-color: var(--ink-3);
+}
+
+.popover__reading[aria-pressed='true'] {
+  border-color: var(--red);
+  background: var(--red);
+  color: #fff;
+}
+
+.popover__reading:focus-visible {
+  outline: 2px solid var(--red);
+  outline-offset: 2px;
+}
+
+.popover__custom {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--ink-2);
+}
+
+.popover__custom span {
+  flex: none;
+}
+
+.popover__custom .input {
+  padding: 6px 9px;
+  font-family: var(--font-py);
+  font-size: 15px;
+  box-shadow: inset 0 0 0 1px var(--desk-line);
+}
+
+.popover__custom .input:focus-visible {
+  box-shadow:
+    inset 0 0 0 1px var(--red),
+    0 0 0 2px rgba(200, 16, 46, 0.25);
+}
+
+.popover__error {
+  margin: 8px 0 0;
+  font-size: 12px;
+  color: #b4232c;
+}
+
+.popover__error[hidden],
+.popover__reset[hidden] {
+  display: none;
+}
+
+.popover__reset {
+  margin-top: 12px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink-2);
+  font: inherit;
+  font-size: 12px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.popover__reset:hover {
+  color: var(--ink);
+}
+
+.popover__reset:focus-visible {
+  outline: 2px solid var(--red);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+noscript {
+  display: block;
+  padding: 24px;
+  font-size: 15px;
+}
+
+/* ── 窄屏：预览钉在上半屏，红纸表单在下面滚 ─────────── */
+
+/* 限定 screen：打印 A4 时版面宽度也会小于 860px，不能让这条规则混进打印结果 */
+@media screen and (max-width: 860px) {
+  .app {
+    display: flex;
+    flex-direction: column;
+    height: auto;
+    overflow: visible;
+  }
+
+  /* 纸面钉在屏幕上半，改一个字抬眼就能看见结果 */
+  .desk {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    order: -1;
+    box-shadow: 0 1px 0 var(--desk-line);
+  }
+
+  .rail::after {
+    display: none;
+  }
+
+  .rail__scroll {
+    padding: 22px 20px 28px;
+    overflow: visible;
+  }
+
+  .deskbar {
+    padding: 10px 16px;
+  }
+
+  .stage {
+    flex: 0 0 auto;
+    gap: 16px;
+    /* 留出上半屏刚好能放下整张 A4，剩下的给表单 */
+    height: 56vh;
+    min-height: 260px;
+    padding: 16px;
+    overflow: auto;
+  }
+}

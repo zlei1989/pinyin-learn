@@ -1,0 +1,21 @@
+{
+  "name": "pinyin-learn",
+  "private": true,
+  "version": "1.0.0",
+  "description": "把诗词变成带声调拼音的 A4 打印页",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "node scripts/verify-presets.mjs"
+  },
+  "dependencies": {
+    "@fontsource/andika": "^5.3.1",
+    "pinyin-pro": "^3.29.5"
+  },
+  "devDependencies": {
+    "vite": "^8.4.1",
+    "vite-plugin-singlefile": "^2.3.4"
+  }
+}

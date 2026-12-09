@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>拼音小字帖 · 把诗词变成带拼音的 A4 打印页</title>
+    <meta
+      name="description"
+      content="为孩子生成带声调拼音的诗词打印页：拼音与汉字上下对齐，直接用浏览器打印到 A4 纸。"
+    />
+    <meta name="theme-color" content="#C8102E" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='48' fill='%23C8102E'/%3E%3Cg fill='%23fff'%3E%3Cellipse cx='50' cy='27' rx='7' ry='14'/%3E%3Cellipse cx='50' cy='27' rx='7' ry='14' transform='rotate(45 50 50)'/%3E%3Cellipse cx='50' cy='27' rx='7' ry='14' transform='rotate(90 50 50)'/%3E%3Cellipse cx='50' cy='27' rx='7' ry='14' transform='rotate(135 50 50)'/%3E%3Cellipse cx='50' cy='27' rx='7' ry='14' transform='rotate(180 50 50)'/%3E%3Cellipse cx='50' cy='27' rx='7' ry='14' transform='rotate(225 50 50)'/%3E%3Cellipse cx='50' cy='27' rx='7' ry='14' transform='rotate(270 50 50)'/%3E%3Cellipse cx='50' cy='27' rx='7' ry='14' transform='rotate(315 50 50)'/%3E%3C/g%3E%3C/svg%3E"
+    />
+  </head>
+  <body>
+    <div class="app">
+      <aside class="rail" aria-label="内容与样式">
+        <div class="rail__scroll">
+          <header class="brand">
+            <span class="brand__flower" id="brandFlower" aria-hidden="true"></span>
+            <div>
+              <h1 class="brand__name">拼音小字帖</h1>
+              <p class="brand__tag">把诗词变成带拼音的 A4 纸</p>
+            </div>
+          </header>
+
+          <form class="form" id="form" autocomplete="off">
+            <section class="field">
+              <label class="field__label" for="poem">诗词内容</label>
+              <textarea
+                id="poem"
+                class="input input--poem"
+                rows="4"
+                spellcheck="false"
+                placeholder="每行一句，标点照常写"
+              ></textarea>
+              <div class="presets" id="presets" role="group" aria-label="示例诗词"></div>
+            </section>
+
+            <section class="field field--pair">
+              <div>
+                <label class="field__label" for="title">标题</label>
+                <input id="title" class="input" />
+              </div>
+              <div>
+                <label class="field__label" for="author">作者</label>
+                <input id="author" class="input" />
+              </div>
+            </section>
+
+            <section class="field">
+              <div class="field__head">
+                <label class="field__label" for="size">字号</label>
+                <output class="field__value" id="sizeOut" for="size"></output>
+              </div>
+              <input id="size" class="range" type="range" min="10" max="20" step="1" />
+            </section>
+
+            <section class="field field--pair">
+              <fieldset class="seg">
+                <legend class="field__label">汉字</legend>
+                <div class="seg__track">
+                  <label><input type="radio" name="hz" value="show" /><span>显示</span></label>
+                  <label><input type="radio" name="hz" value="trace" /><span>描红</span></label>
+                  <label><input type="radio" name="hz" value="hide" /><span>隐藏</span></label>
+                </div>
+              </fieldset>
+              <fieldset class="seg">
+                <legend class="field__label">拼音</legend>
+                <div class="seg__track">
+                  <label><input type="radio" name="py" value="show" /><span>显示</span></label>
+                  <label><input type="radio" name="py" value="trace" /><span>描红</span></label>
+                  <label><input type="radio" name="py" value="hide" /><span>隐藏</span></label>
+                </div>
+              </fieldset>
+            </section>
+
+            <section class="field">
+              <span class="field__label" id="aidsLabel">学习辅助</span>
+              <div class="checks" role="group" aria-labelledby="aidsLabel">
+                <label class="check"><input type="checkbox" id="grid" name="grid" /><span>田字格</span></label>
+                <label class="check"><input type="checkbox" id="lines" name="lines" /><span>拼音四线格</span></label>
+                <label class="check"><input type="checkbox" id="tone" name="tone" /><span>声调着色</span></label>
+                <label class="check"><input type="checkbox" id="legend" name="legend" /><span>声调口诀图</span></label>
+                <label class="check"><input type="checkbox" id="meta" name="meta" /><span>姓名日期栏</span></label>
+              </div>
+            </section>
+          </form>
+        </div>
+      </aside>
+
+      <main class="desk">
+        <div class="deskbar">
+          <p class="deskbar__info" id="info" role="status"></p>
+          <button class="print" id="print" type="button">
+            <svg
+              viewBox="0 0 24 24"
+              width="18"
+              height="18"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M7 9V4h10v5" />
+              <path d="M6 18H4a1 1 0 0 1-1-1v-5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5a1 1 0 0 1-1 1h-2" />
+              <path d="M7 14h10v6H7z" />
+            </svg>
+            打印
+            <kbd id="printKey">⌘P</kbd>
+          </button>
+        </div>
+        <div class="stage" id="stage" aria-label="A4 打印预览"></div>
+      </main>
+    </div>
+
+    <div class="popover" id="popover" role="dialog" aria-label="修改读音" hidden>
+      <div class="popover__head">
+        <span class="popover__char" id="popChar"></span>
+        <button class="popover__close" id="popClose" type="button" aria-label="关闭">
+          <svg
+            viewBox="0 0 24 24"
+            width="18"
+            height="18"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            aria-hidden="true"
+          >
+            <path d="M6 6l12 12M18 6L6 18" />
+          </svg>
+        </button>
+      </div>
+      <div class="popover__list" id="popList" role="group" aria-label="可选读音"></div>
+      <label class="popover__custom">
+        <span>其他读音</span>
+        <input id="popInput" class="input" autocapitalize="off" spellcheck="false" />
+      </label>
+      <p class="popover__error" id="popError" role="alert" hidden></p>
+      <button class="popover__reset" id="popReset" type="button">恢复自动读音</button>
+    </div>
+
+    <!-- 测量用的纸：和真纸同尺寸但不可见，用来量每块的高度做分页 -->
+    <div class="sheet sheet--measure" id="measure" aria-hidden="true">
+      <div class="sheet__head"></div>
+      <div class="sheet__body"><div class="content"></div></div>
+    </div>
+
+    <noscript>这个页面需要启用 JavaScript 才能生成拼音。</noscript>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

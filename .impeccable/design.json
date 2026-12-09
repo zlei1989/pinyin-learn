@@ -1,0 +1,212 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-09T14:10:00+08:00",
+  "title": "Design System: 拼音小字帖",
+  "extensions": {
+    "colorMeta": {
+      "cinnabar": {
+        "role": "primary",
+        "displayName": "Cinnabar 朱红",
+        "canonical": "#c8102e",
+        "tonalRamp": ["#4a0511", "#7a0a1c", "#a50d25", "#c8102e", "#dc3a51", "#e87786", "#f2aeb6", "#fbe3e6"]
+      },
+      "cinnabar-deep": {
+        "role": "primary",
+        "displayName": "Cinnabar Deep 朱红（深）",
+        "canonical": "#a50d25",
+        "tonalRamp": ["#33080d", "#5e0f18", "#82141f", "#a50d25", "#c8102e", "#dc3a51", "#e87786", "#f2aeb6"]
+      },
+      "cinnabar-hair": {
+        "role": "primary",
+        "displayName": "Cinnabar Hair 朱红（发丝）",
+        "canonical": "#dc3a51"
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "Paper 宣纸白",
+        "canonical": "#fffdf8",
+        "tonalRamp": ["#3b382f", "#5c564c", "#857e72", "#b4ad9f", "#d9d2c5", "#ece6da", "#f7f3ea", "#fffdf8"]
+      },
+      "desk": {
+        "role": "neutral",
+        "displayName": "Desk 桌面",
+        "canonical": "#ece6da"
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink 墨",
+        "canonical": "#1c1a17",
+        "tonalRamp": ["#1c1a17", "#302c26", "#4a443c", "#5c564c", "#857e72", "#b4ad9f", "#d9d2c5", "#ece6da"]
+      },
+      "trace": {
+        "role": "neutral",
+        "displayName": "Trace 描红",
+        "canonical": "#d2667c"
+      },
+      "tone-ping": {
+        "role": "tertiary",
+        "displayName": "Tone Ping 阴平 · 朱红",
+        "canonical": "#c8102e",
+        "tonalRamp": ["#4a0511", "#7a0a1c", "#a50d25", "#c8102e", "#dc3a51", "#e87786", "#f2aeb6", "#fbe3e6"]
+      },
+      "tone-yang": {
+        "role": "tertiary",
+        "displayName": "Tone Yang 阳平 · 杏黄",
+        "canonical": "#c4790a",
+        "tonalRamp": ["#4a2c03", "#7b4a05", "#a05f07", "#c4790a", "#d99a3d", "#e8bd7d", "#f3dcb6", "#fdf3e3"]
+      },
+      "tone-shang": {
+        "role": "tertiary",
+        "displayName": "Tone Shang 上声 · 石绿",
+        "canonical": "#2f7d6b",
+        "tonalRamp": ["#10302a", "#1c4f43", "#26685a", "#2f7d6b", "#4f9f8c", "#86c2b2", "#c1e0d7", "#e8f4f0"]
+      },
+      "tone-qu": {
+        "role": "tertiary",
+        "displayName": "Tone Qu 去声 · 靛蓝",
+        "canonical": "#2b5fa8",
+        "tonalRamp": ["#0d2240", "#173a66", "#214d88", "#2b5fa8", "#5585c2", "#93b5db", "#c8d9ec", "#e9f0f8"]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Brand 品牌名",
+        "purpose": "左栏品牌名，唯一的粗体楷书。"
+      },
+      "body": {
+        "displayName": "Poem Input 诗词输入",
+        "purpose": "诗词输入框，行距拉开以便逐句核对。"
+      },
+      "label": {
+        "displayName": "Form Label 表单标签",
+        "purpose": "小节标题、状态值、键帽。"
+      },
+      "pinyin": {
+        "displayName": "Pinyin 拼音",
+        "purpose": "纸面上每个汉字正上方的音节，字号 = 汉字 × 0.4。"
+      }
+    },
+    "shadows": [
+      {
+        "name": "paper-on-desk",
+        "value": "0 1px 2px rgba(28, 26, 23, 0.1), 0 10px 30px rgba(28, 26, 23, 0.14)",
+        "purpose": "桌面上的每一页 A4。"
+      },
+      {
+        "name": "popover-lift",
+        "value": "0 1px 2px rgba(28, 26, 23, 0.1), 0 14px 36px rgba(28, 26, 23, 0.22)",
+        "purpose": "改读音浮层。"
+      },
+      {
+        "name": "range-thumb",
+        "value": "0 1px 3px rgba(28, 26, 23, 0.28)",
+        "purpose": "字号滑杆的宣纸白圆钮。"
+      }
+    ],
+    "motion": [
+      {
+        "name": "flower-unfold",
+        "value": "0.72s cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "换诗时团花从中间折线向两侧展开一次；prefers-reduced-motion 下不播放。"
+      },
+      {
+        "name": "check-in",
+        "value": "0.12s ease-out",
+        "purpose": "红笔勾的出现。"
+      }
+    ],
+    "breakpoints": [
+      { "name": "narrow", "value": "860px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Print Button",
+      "kind": "button",
+      "refersTo": "button-print",
+      "description": "墨黑底的唯一主动作，右侧带 ⌘P / Ctrl+P 键帽。",
+      "html": "<button class=\"ds-print\">打印 <kbd>⌘P</kbd></button>",
+      "css": ".ds-print { display: inline-flex; align-items: center; gap: 8px; padding: 9px 14px; border: 0; border-radius: 6px; background: var(--ink, #1c1a17); color: #fff; font-family: -apple-system, 'PingFang SC', sans-serif; font-size: 14px; font-weight: 600; cursor: pointer; } .ds-print:hover { background: #302c26; } .ds-print:focus-visible { outline: 2px solid var(--red, #c8102e); outline-offset: 2px; } .ds-print kbd { padding: 1px 5px; border: 1px solid rgba(255,255,255,.28); border-radius: 3px; font: inherit; font-size: 11px; font-weight: 500; color: rgba(255,255,255,.72); }"
+    },
+    {
+      "name": "Preset Chip",
+      "kind": "chip",
+      "refersTo": "chip",
+      "description": "预设诗词，透明底 + 朱红发丝描边；选中时翻成宣纸白。",
+      "html": "<button class=\"ds-chip\">静夜思</button><button class=\"ds-chip is-on\" aria-pressed=\"true\">咏鹅</button>",
+      "css": ".ds-chip { padding: 6px 10px; border: 1px solid var(--red-hair, #dc3a51); border-radius: 999px; background: transparent; color: #fff; font-family: -apple-system, 'PingFang SC', sans-serif; font-size: 13px; line-height: 1.2; cursor: pointer; } .ds-chip:hover { background: rgba(255,255,255,.14); } .ds-chip:focus-visible { outline: 2px solid #fff; outline-offset: 2px; } .ds-chip.is-on { border-color: var(--paper, #fffdf8); background: var(--paper, #fffdf8); color: var(--cinnabar-deep, #a50d25); font-weight: 600; }"
+    },
+    {
+      "name": "Hollow Field",
+      "kind": "input",
+      "refersTo": "field",
+      "description": "红纸上挖空的窗口：宣纸白底、无边框、内阴影 1px。",
+      "html": "<input class=\"ds-field\" value=\"床前明月光，疑是地上霜。\" aria-label=\"诗词内容\">",
+      "css": ".ds-field { width: 100%; padding: 9px 11px; border: 0; border-radius: 4px; background: var(--paper, #fffdf8); color: var(--ink, #1c1a17); font-family: 'LXGW WenKai', 'Kaiti SC', serif; font-size: 17px; line-height: 1.75; box-shadow: inset 0 0 0 1px rgba(28,26,23,.1); } .ds-field::placeholder { color: var(--ink-faint, #857e72); } .ds-field:focus-visible { outline: none; box-shadow: inset 0 0 0 1px rgba(28,26,23,.1), 0 0 0 2px var(--red, #c8102e), 0 0 0 4px #fff; }"
+    },
+    {
+      "name": "Segmented Modes",
+      "kind": "input",
+      "refersTo": "segment-selected",
+      "description": "显示 / 描红 / 隐藏 三段，选中那格是白窗口。",
+      "html": "<div class=\"ds-seg\"><label><input type=\"radio\" name=\"ds-mode\" checked><span>显示</span></label><label><input type=\"radio\" name=\"ds-mode\"><span>描红</span></label><label><input type=\"radio\" name=\"ds-mode\"><span>隐藏</span></label></div>",
+      "css": ".ds-seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; padding: 3px; border-radius: 6px; background: rgba(28,26,23,.16); } .ds-seg label { position: relative; } .ds-seg input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; } .ds-seg span { display: block; padding: 7px 4px; border-radius: 4px; font-family: -apple-system, 'PingFang SC', sans-serif; font-size: 13px; line-height: 1.2; text-align: center; color: var(--on-cinnabar-soft, #ffe3e8); } .ds-seg label:hover input:not(:checked) + span { background: rgba(255,255,255,.14); color: #fff; } .ds-seg input:checked + span { background: var(--paper, #fffdf8); color: var(--ink, #1c1a17); font-weight: 600; } .ds-seg input:focus-visible + span { box-shadow: 0 0 0 2px var(--red, #c8102e), 0 0 0 4px #fff; }"
+    },
+    {
+      "name": "Red-Pen Check",
+      "kind": "input",
+      "description": "白底方框 + 朱红勾，勾由两条边框旋转而成。",
+      "html": "<label class=\"ds-check\"><input type=\"checkbox\" checked><span>田字格</span></label>",
+      "css": ".ds-check { display: inline-flex; align-items: center; gap: 8px; font-family: -apple-system, 'PingFang SC', sans-serif; font-size: 14px; color: #fff; cursor: pointer; } .ds-check input { appearance: none; -webkit-appearance: none; display: grid; flex: none; place-items: center; width: 16px; height: 16px; margin: 0; border: 0; border-radius: 3px; background: var(--paper, #fffdf8); cursor: pointer; } .ds-check input::after { content: ''; width: 9px; height: 5px; margin-top: -2px; border-left: 2px solid var(--red, #c8102e); border-bottom: 2px solid var(--red, #c8102e); transform: rotate(-45deg) scale(0); transition: transform .12s ease-out; } .ds-check input:checked::after { transform: rotate(-45deg) scale(1); } .ds-check input:focus-visible { box-shadow: 0 0 0 2px var(--red, #c8102e), 0 0 0 4px #fff; }"
+    },
+    {
+      "name": "Pinyin Popover",
+      "kind": "custom",
+      "description": "点纸面汉字弹出的改读音浮层，宣纸白卡 + 大投影。",
+      "html": "<div class=\"ds-pop\"><p class=\"ds-pop__q\">「曲」读作</p><button class=\"ds-pop__opt\">qǔ</button><button class=\"ds-pop__opt is-on\">qū</button></div>",
+      "css": ".ds-pop { width: 236px; padding: 12px 12px 14px; border-radius: 8px; background: var(--paper, #fffdf8); color: var(--ink, #1c1a17); box-shadow: 0 1px 2px rgba(28,26,23,.1), 0 14px 36px rgba(28,26,23,.22); font-family: -apple-system, 'PingFang SC', sans-serif; } .ds-pop__q { margin: 0 0 10px; font-size: 13px; color: var(--ink-soft, #5c564c); } .ds-pop__opt { display: block; width: 100%; margin-bottom: 6px; padding: 8px 10px; border: 0; border-radius: 4px; background: rgba(28,26,23,.05); color: var(--ink, #1c1a17); font-family: 'Andika', sans-serif; font-size: 18px; text-align: left; cursor: pointer; } .ds-pop__opt:hover { background: rgba(200,16,46,.1); } .ds-pop__opt.is-on { background: var(--cinnabar, #c8102e); color: #fff; }"
+    },
+    {
+      "name": "Paper Cell",
+      "kind": "custom",
+      "description": "纸面一格：上拼音压四线三格，下汉字坐田字格。签名组件。",
+      "html": "<div class=\"ds-cell\"><span class=\"ds-py\"><span style=\"color:#c8102e\">á</span>n</span><span class=\"ds-hz\">安</span></div>",
+      "css": ".ds-cell { display: inline-flex; flex-direction: column; align-items: center; width: 21.5mm; } .ds-py { position: relative; display: block; width: 100%; height: 8.6mm; font-family: 'Andika', sans-serif; font-size: 5.6mm; line-height: 8.6mm; text-align: center; color: var(--ink, #1c1a17); background: linear-gradient(#cfc8ba, #cfc8ba) 0 1.7mm / 100% .7px no-repeat, linear-gradient(#b9b1a2, #b9b1a2) 0 5mm / 100% .7px no-repeat, linear-gradient(#b9b1a2, #b9b1a2) 0 7.3mm / 100% .7px no-repeat, linear-gradient(#cfc8ba, #cfc8ba) 0 9mm / 100% .7px no-repeat; } .ds-hz { display: flex; align-items: center; justify-content: center; width: 16.8mm; height: 16.8mm; font-family: 'LXGW WenKai', 'Kaiti SC', serif; font-size: 14mm; line-height: 1; box-shadow: inset 0 0 0 1px #b4ad9f; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "一张剪开的红纸",
+    "overview": "工具本身就是那张被剪开的红纸：左侧整块朱红，右缘留着月牙纹剪口，控件是纸上挖空的窗口，露出底下的宣纸白。孩子最终拿到的那张纸却是安静的白纸，只落一枚小小的团花、一条朱红短线，和一整页为写字而生的格子。工具的花哨属于家长这一侧，纸面的克制属于孩子那一侧，两者由同一套剪纸语汇连起来——镂空、套色、剪口。密度是疏朗的：左栏是单列表单，从上到下一件事一件事地给；右栏除了纸什么都不放。装饰只用两种手段：真实的纸（颜色、剪口、阴影）和真实的格子（田字格、四线三格），不叠加纹理、渐变、玻璃或描边花纹。四种声调借用套色剪纸的四层彩纸，颜色只落在带声调的元音那一个字母上，其余墨黑。",
+    "keyCharacteristics": [
+      "朱红纸侧栏 + 月牙纹剪口 + 镂空白窗口，工具与纸共用一套剪纸语汇",
+      "纸面极简：一枚团花、一条短线、姓名日期栏，此外只有格子与字",
+      "四层套色声调：红、杏黄、石绿、靛蓝，只染调号所在的元音",
+      "所有纸面尺寸以毫米为单位，屏幕预览只是等比缩放，所见即所印",
+      "楷体承担汉字与品牌，Andika 承担拼音，界面文字用系统无衬线"
+    ],
+    "rules": [
+      { "name": "The Four Inks Rule", "body": "四层套色只用来染声调符号所在的元音，不染整个音节、不染汉字、不做背景色块。拼音其余字母永远是墨。", "section": "colors" },
+      { "name": "The One Red Surface Rule", "body": "整块朱红只出现在工具侧栏。纸面、预览、弹层里出现的红只能是描边、短线、调号和小圆点。", "section": "colors" },
+      { "name": "The Pinyin Is Not Decoration Rule", "body": "拼音的字号、行高、基线位置全部由 Andika 的真实度量算出（fontBoundingBoxAscent 与 ǎ / x / g 的 actualBoundingBox），四线三格必须穿过字母的正确位置。宁可调大写字号，也不许让调号顶到第一条线上。", "section": "typography" },
+      { "name": "The One Face Rule", "body": "汉字只用楷体，不用黑体、不用宋体、不混排。系统楷体只是内嵌字体加载前的兜底。", "section": "typography" },
+      { "name": "The Paper-First Rule", "body": "纸面上的一切尺寸写毫米，不写 px、不写 rem、不跟随屏幕。屏幕上的纸只是这张纸乘一个缩放系数。", "section": "layout" },
+      { "name": "The Aligned Column Rule", "body": "全页只有一种列宽。任何一个字的拼音再长，也不会把这一行挤歪；行长不下就换行，绝不压缩列宽。", "section": "layout" },
+      { "name": "The Flat-By-Default Rule", "body": "除\"纸\"与\"浮层\"外不加阴影。控件靠镂空（白底）和描边分层，不靠投影。", "section": "elevation" },
+      { "name": "The Hollow Window Rule", "body": "红纸上的输入框、分段控件选中的那一格、打印按钮旁的键帽，都是\"挖空的窗口\"：宣纸白底 + 墨字 + 无边框。红纸上不出现浅灰控件。", "section": "shapes" }
+    ],
+    "dos": [
+      "Do 把纸面的每个尺寸写成毫米，并在改动后核对版心仍是 182mm、一句一行仍放得下。",
+      "Do 让声调颜色只落在带调元音上；其余拼音字母保持墨色。",
+      "Do 保持左栏单向流：品牌 → 诗词 → 标题作者 → 字号 → 显示方式 → 辅助开关 → 提示。",
+      "Do 在红底上用 #ffe3e8 而不是灰色做次级文字；在宣纸白上用 #5c564c。",
+      "Do 每个控件都带可读文字标签，键盘 Tab 能走完并看得见焦点环。"
+    ],
+    "donts": [
+      "Don't 在纸面加第二个装饰物。团花、短线、姓名日期栏已经占满\"装饰预算\"。",
+      "Don't 用投影来给红纸上的控件分层；用镂空白底。",
+      "Don't 把拼音或汉字放进卡片、描边框、彩色底块里——格子本身就是格子。",
+      "Don't 为放下一句诗去压缩列宽或缩小拼音；先提示家长调小字号。",
+      "Don't 让屏幕预览与打印结果有任何差异：打印样式里不出现缩放、阴影、点阵桌面。"
+    ]
+  }
+}

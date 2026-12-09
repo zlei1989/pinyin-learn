@@ -1,0 +1,558 @@
+/* ─────────────────────────────────────────────────────────
+   纸面：210×297mm，所有尺寸用毫米，屏幕预览与打印完全一致
+   ───────────────────────────────────────────────────────── */
+
+@font-face {
+  font-family: 'LXGW WenKai';
+  font-style: normal;
+  font-weight: 400;
+  font-display: block;
+  src: url('../assets/fonts/lxgw-wenkai-gb2312.woff2') format('woff2');
+}
+
+/* Andika：单层 a、ü 与四个声调符号都齐的拼音字体，分 latin / latin-ext 两个子集 */
+@font-face {
+  font-family: 'Andika';
+  font-style: normal;
+  font-weight: 400;
+  font-display: block;
+  src: url('../../node_modules/@fontsource/andika/files/andika-latin-400-normal.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308,
+    U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Andika';
+  font-style: normal;
+  font-weight: 400;
+  font-display: block;
+  src: url('../../node_modules/@fontsource/andika/files/andika-latin-ext-400-normal.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
+    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F,
+    U+A720-A7FF;
+}
+
+.sheet {
+  /* 由 JS 写入：--size 汉字字号，--col 统一列宽，--band-k / --py-l1..l4 四线格位置 */
+  --size: 15mm;
+  --col: 18mm;
+  --k: 1;
+  --box-k: 1;
+  --hair: 1px; /* 打印时 1px = 0.265mm，约 300dpi 下的 3 个墨点 */
+  --hair-soft: 0.7px;
+  --box-line: #b4ad9f;
+  --box-dash: #cdc6b8;
+  --py-line: #cfc8ba;
+  --py-line-mid: #b9b1a2;
+  --trace: #d2667c;
+  --tone-1: #c8102e;
+  --tone-2: #c4790a;
+  --tone-3: #2f7d6b;
+  --tone-4: #2b5fa8;
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 210mm;
+  height: 297mm;
+  padding: 14mm 14mm 12mm;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-han);
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+/* 田字格关掉、汉字也不是隐藏时，格子退化成字身大小 */
+:is(.sheet[data-grid='1'], .sheet[data-hz='hide']) {
+  --box-k: 1.2;
+}
+
+/* ── 姓名日期 ─────────────────────────────────────── */
+
+.sheet__meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 8mm;
+  font-family: var(--font-ui);
+  font-size: 3.3mm;
+  color: var(--ink-2);
+}
+
+.sheet__meta span {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 2mm;
+}
+
+.sheet__meta i {
+  display: inline-block;
+  width: 30mm;
+  height: 1.15em;
+  border-bottom: var(--hair-soft) solid var(--ink-3);
+}
+
+.sheet[data-meta='0'] .sheet__meta {
+  display: none;
+}
+
+/* ── 页眉：标题、作者 ─────────────────────────────── */
+
+.sheet__head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3mm;
+  padding: 5mm 0 6mm;
+}
+
+.sheet__head.is-bare {
+  gap: 0;
+  padding: 0;
+}
+
+/* 页眉下的一道朱红短线：算在作者身上，作者留空时不留下这条线 */
+.block--author::after {
+  content: '';
+  width: 26mm;
+  height: 0.35mm;
+  margin-top: 3mm;
+  background: var(--red);
+}
+
+.block {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1mm;
+}
+
+.block--title {
+  --k: 0.64;
+}
+
+.block--author {
+  --k: 0.44;
+}
+
+/* 第二页起：只留一行小字标题和一条细线 */
+.running {
+  display: none;
+  font-family: var(--font-ui);
+  font-size: 3.4mm;
+  letter-spacing: 0.14em;
+  color: var(--ink-3);
+}
+
+.sheet.is-compact .sheet__head {
+  flex-direction: row;
+  justify-content: flex-end;
+  padding: 0 0 3mm;
+  border-bottom: var(--hair-soft) solid var(--py-line);
+}
+
+.sheet.is-compact .sheet__meta,
+.sheet.is-compact .block {
+  display: none;
+}
+
+.sheet.is-compact .running {
+  display: block;
+}
+
+/* ── 正文 ─────────────────────────────────────────── */
+
+.sheet__body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 0;
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--size) * 0.5);
+  width: 100%;
+}
+
+.line {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: flex-start;
+  row-gap: calc(var(--size) * 0.3);
+}
+
+/* 行比版心宽出一点，句末标点能悬挂在版心外，不必为它折行 */
+.content .line {
+  width: calc(100% + var(--col) * 0.3);
+}
+
+.line--gap {
+  height: calc(var(--size) * 1.2);
+}
+
+/* 标点跟前一个字绑在一起 */
+.group {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: flex-start;
+}
+
+/* ── 一格：上拼音，下汉字 ─────────────────────────── */
+
+.cell {
+  --cell-size: calc(var(--size) * var(--k));
+  --py-size: calc(var(--cell-size) * 0.4);
+  --py-band: calc(var(--py-size) * var(--band-k, 1.6));
+  --box: calc(var(--cell-size) * var(--box-k));
+  --col-w: calc(var(--col) * var(--k));
+
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  align-items: center;
+  width: var(--col-w);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+}
+
+.cell--zh {
+  cursor: pointer;
+}
+
+.cell--punct {
+  width: calc(var(--col-w) * 0.6);
+}
+
+.cell--space {
+  width: calc(var(--col-w) * 0.36);
+}
+
+.cell--latin {
+  width: auto;
+}
+
+/* 拼音：行高固定为四线格的带高，基线位置才和量出来的一致 */
+.py {
+  position: relative;
+  /* 自成一个层叠上下文，四线格才能压到字母底下（见下面的 z-index: -1） */
+  isolation: isolate;
+  display: block;
+  width: 100%;
+  height: var(--py-band);
+  font-family: var(--font-py);
+  font-size: var(--py-size);
+  line-height: var(--py-band);
+  text-align: center;
+  white-space: nowrap;
+  color: var(--ink);
+}
+
+/* 四线三格：线跟着字母走，位置由 JS 按 Andika 的真实度量算。
+   标点上方没有拼音要写，所以不画线，线只到最后一个字。 */
+.content :is(.cell--zh, .cell--space, .cell--latin) .py::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  /* 绝对定位的伪元素默认画在文字之上；负 z-index 让它退回字母底下 */
+  z-index: -1;
+  background:
+    linear-gradient(var(--py-line), var(--py-line)) 0 calc(var(--py-size) * var(--py-l1, 0.3)) / 100%
+      var(--hair-soft) no-repeat,
+    linear-gradient(var(--py-line-mid), var(--py-line-mid)) 0 calc(var(--py-size) * var(--py-l2, 0.9)) / 100%
+      var(--hair-soft) no-repeat,
+    linear-gradient(var(--py-line-mid), var(--py-line-mid)) 0 calc(var(--py-size) * var(--py-l3, 1.3)) / 100%
+      var(--hair-soft) no-repeat,
+    linear-gradient(var(--py-line), var(--py-line)) 0 calc(var(--py-size) * var(--py-l4, 1.6)) / 100%
+      var(--hair-soft) no-repeat;
+}
+
+.sheet[data-lines='0'] .content .py::before {
+  display: none;
+}
+
+.hz {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--box);
+  height: var(--box);
+  font-family: var(--font-han);
+  font-size: var(--cell-size);
+  line-height: 1;
+  color: var(--ink);
+}
+
+.cell--punct .hz {
+  justify-content: flex-start;
+  width: auto;
+  overflow: visible;
+}
+
+.cell--latin .hz {
+  width: auto;
+  padding: 0 0.2em;
+  font-family: var(--font-ui);
+  font-size: calc(var(--cell-size) * 0.72);
+}
+
+/* 田字格：实线外框 + 虚线十字。
+   外框是 inset 阴影、十字是伪元素；伪元素要压到字底下，字才盖得住格子。 */
+.cell--grid .hz {
+  isolation: isolate;
+  box-shadow: inset 0 0 0 var(--hair) var(--box-line);
+}
+
+.cell--grid .hz::before,
+.cell--grid .hz::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+}
+
+.cell--grid .hz::before {
+  top: 0;
+  bottom: 0;
+  left: calc(50% - var(--hair-soft) / 2);
+  width: var(--hair-soft);
+  background: repeating-linear-gradient(to bottom, var(--box-dash) 0 0.7mm, transparent 0.7mm 1.2mm);
+}
+
+.cell--grid .hz::after {
+  right: 0;
+  left: 0;
+  top: calc(50% - var(--hair-soft) / 2);
+  height: var(--hair-soft);
+  background: repeating-linear-gradient(to right, var(--box-dash) 0 0.7mm, transparent 0.7mm 1.2mm);
+}
+
+/* ── 显示方式 ─────────────────────────────────────── */
+
+.sheet[data-hz='trace'] .hz,
+.sheet[data-py='trace'] .py {
+  color: var(--trace);
+}
+
+.sheet[data-hz='hide'] .hz,
+.sheet[data-py='hide'] .py {
+  color: transparent;
+}
+
+/* ── 声调着色：四层套色剪纸 ───────────────────────── */
+
+.sheet[data-tone='1'] .tm--1 {
+  color: var(--tone-1);
+}
+
+.sheet[data-tone='1'] .tm--2 {
+  color: var(--tone-2);
+}
+
+.sheet[data-tone='1'] .tm--3 {
+  color: var(--tone-3);
+}
+
+.sheet[data-tone='1'] .tm--4 {
+  color: var(--tone-4);
+}
+
+/* 描红和隐藏时声调符号跟着走，不留下一个孤零零的深色符号 */
+.sheet[data-py='trace'] .tm,
+.sheet[data-py='hide'] .tm {
+  color: inherit;
+}
+
+/* ── 声调口诀图 ───────────────────────────────────── */
+
+.legend {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10mm;
+  width: 100%;
+  margin-top: 2mm;
+  padding-top: 4mm;
+  border-top: var(--hair-soft) dashed var(--py-line);
+}
+
+.legend__item {
+  display: flex;
+  align-items: center;
+  gap: 2mm;
+}
+
+.legend svg {
+  width: 11mm;
+  height: 5.5mm;
+  fill: none;
+  stroke: var(--ink-2);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.legend circle {
+  fill: var(--ink-2);
+  stroke: none;
+}
+
+.legend__py {
+  font-family: var(--font-py);
+  font-size: 6.6mm;
+  font-weight: 400;
+  line-height: 1;
+}
+
+.legend__label {
+  font-family: var(--font-ui);
+  font-size: 3.8mm;
+  color: var(--ink-2);
+}
+
+.sheet[data-tone='1'] .legend__item--1 .legend__py {
+  color: var(--tone-1);
+}
+
+.sheet[data-tone='1'] .legend__item--2 .legend__py {
+  color: var(--tone-2);
+}
+
+.sheet[data-tone='1'] .legend__item--3 .legend__py {
+  color: var(--tone-3);
+}
+
+.sheet[data-tone='1'] .legend__item--4 .legend__py {
+  color: var(--tone-4);
+}
+
+/* ── 页脚与空态 ───────────────────────────────────── */
+
+.sheet__foot {
+  padding-top: 3mm;
+  font-family: var(--font-ui);
+  font-size: 3.1mm;
+  text-align: center;
+  color: var(--ink-3);
+}
+
+.empty {
+  margin: 0;
+  font-family: var(--font-ui);
+  font-size: 4.4mm;
+  color: var(--ink-3);
+}
+
+/* ── 预览：整张纸按 --scale 缩放 ──────────────────── */
+
+.frame {
+  position: relative;
+  flex: 0 0 auto;
+  width: calc(210mm * var(--scale, 1));
+  height: calc(297mm * var(--scale, 1));
+  background: var(--paper);
+  box-shadow:
+    0 1px 2px rgba(28, 26, 23, 0.1),
+    0 10px 30px rgba(28, 26, 23, 0.14);
+}
+
+.frame > .sheet {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform: scale(var(--scale, 1));
+  transform-origin: 0 0;
+}
+
+/* 测量用的纸：和真纸同尺寸，但不出现在画面里 */
+.sheet--measure {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: -1;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* ── 屏幕上的编辑提示（不打印） ───────────────────── */
+
+@media screen {
+  .cell--zh:hover {
+    background: rgba(200, 16, 46, 0.07);
+  }
+
+  .cell--zh:focus-visible {
+    outline: 2px solid var(--red);
+    outline-offset: -1px;
+  }
+
+  /* 手工改过读音的字，拼音下点一个朱红小点 */
+  .cell--zh[data-edited] .py::after {
+    content: '';
+    position: absolute;
+    bottom: 0.4mm;
+    left: 50%;
+    width: 1.1mm;
+    height: 1.1mm;
+    border-radius: 50%;
+    background: var(--red);
+    transform: translateX(-50%);
+  }
+}
+
+/* ── 打印 ─────────────────────────────────────────── */
+
+@page {
+  size: A4 portrait;
+  margin: 0;
+}
+
+@media print {
+  html,
+  body {
+    height: auto;
+    overflow: visible;
+    background: #fff;
+  }
+
+  .rail,
+  .deskbar,
+  .popover,
+  .sheet--measure {
+    display: none !important;
+  }
+
+  .app,
+  .desk,
+  .stage {
+    display: block;
+    height: auto;
+    padding: 0;
+    overflow: visible;
+    background: none;
+  }
+
+  .frame {
+    width: 210mm;
+    height: 297mm;
+    box-shadow: none;
+    break-inside: avoid;
+    break-after: page;
+  }
+
+  .frame:last-child {
+    break-after: auto;
+  }
+
+  .frame > .sheet {
+    position: static;
+    transform: none;
+  }
+}
